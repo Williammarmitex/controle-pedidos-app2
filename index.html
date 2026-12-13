@@ -48,6 +48,22 @@ summary{cursor:pointer;font-weight:600}
 .acts .del{margin-left:auto}
 .acts .del.ask{color:var(--er);border-color:var(--er);font-weight:700}
 .empty{text-align:center;padding:24px 10px}
+@media print{
+@page{margin:0}
+:root{--bg:#fff;--card:#fff;--tx:#000;--mut:#000;--bd:#000;--pre:#000;--saiu:#000;--ent:#000}
+body{background:#fff;color:#000;font-size:15px}
+main{max-width:none;padding:4mm}
+h1,#f,.acts,#aviso,.head input,details{display:none!important}
+.card{border:0;padding:0;margin-bottom:6px}
+.o{border:0;border-bottom:2px dashed #000;border-radius:0;padding:8px 0;margin:0;break-inside:avoid}
+.o *{color:#000!important;font-weight:700}
+.top{flex-wrap:wrap}
+.st{border:2px solid #000;font-size:14px}
+.cl{font-size:19px}
+.pd{font-size:18px}
+.meta{font-size:17px}
+body.one .card,body.one .o:not(.print-me){display:none!important}
+}
 </style>
 </head>
 <body>
@@ -148,7 +164,7 @@ function render(){
       '<div class="cl">'+esc(o.cliente)+'</div>'+
       '<div class="pd">'+esc(o.pedido)+'</div>'+
       '<div class="meta">'+brl(o.valor)+(o.pagamento?' · '+esc(o.pagamento):'')+(o.entregador?' · '+esc(o.entregador):'')+'</div>'+
-      '<div class="acts"><button class="sm" data-act="wa">WhatsApp</button><button class="sm" data-act="ed">Editar</button>'+
+      '<div class="acts"><button class="sm" data-act="pr">Imprimir</button><button class="sm" data-act="wa">WhatsApp</button><button class="sm" data-act="ed">Editar</button>'+
       '<button class="sm del'+(confirmId===o.id?' ask':'')+'" data-act="del">'+(confirmId===o.id?'Confirmar?':'Apagar')+'</button></div></article>';
   }).join(''):'<div class="card empty"><b>Nenhum pedido neste dia.</b><div class="mut">Preencha o formulário acima e toque em Salvar pedido.</div></div>';
 }
@@ -200,6 +216,11 @@ $('#lista').addEventListener('click',function(e){
   var id=Number(b.closest('.o').dataset.id), o=orders.filter(function(x){return x.id===id})[0];if(!o)return;
   var a=b.dataset.act;
   if(a==='st'){o.status=STATUS[(STATUS.indexOf(o.status)+1)%STATUS.length];save(KEY,orders);render()}
+  else if(a==='pr'){
+    var card=b.closest('.o');card.classList.add('print-me');document.body.classList.add('one');
+    var fim=function(){card.classList.remove('print-me');document.body.classList.remove('one');window.removeEventListener('afterprint',fim)};
+    window.addEventListener('afterprint',fim);window.print();
+  }
   else if(a==='wa'){
     var t='*Pedido '+o.n+'*\nCliente: '+o.cliente+'\nPedido: '+o.pedido+'\nValor: '+brl(o.valor)+(o.pagamento?'\nPagamento: '+o.pagamento:'')+(o.entregador?'\nEntregador: '+o.entregador:'');
     window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
