@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Pedidos</title>
+<style>
+:root{--bg:#eceff1;--card:#fff;--tx:#18202b;--mut:#5f6b7a;--bd:#d5dbe1;--ac:#1f2a44;--on:#fff;--pre:#b45309;--saiu:#6d28d9;--ent:#15803d;--er:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212a;--tx:#eef1f5;--mut:#9aa6b5;--bd:#303946;--ac:#c7d2fe;--on:#12161c;--pre:#fbbf24;--saiu:#c4b5fd;--ent:#4ade80;--er:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:1.35rem;margin:0 0 14px}
+h2{font-size:1.05rem;margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 6px}
+label:first-child{margin-top:0}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--bd);border-radius:10px;padding:12px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.err{border-color:var(--er)}
+#msg{color:var(--er);font-size:.9rem;min-height:1.2em;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--bd);border-radius:999px;padding:10px 16px;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{padding:9px 12px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px;cursor:pointer;background:var(--ac);color:var(--on);width:100%;margin-top:14px}
+.btn.sec{background:transparent;color:var(--tx);border:1.5px solid var(--bd);margin-top:8px}
+.sm{font:inherit;font-size:.85rem;background:transparent;color:var(--tx);border:1.5px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+.link{background:none;border:0;color:var(--mut);font:inherit;font-size:.85rem;text-decoration:underline;padding:6px 0;cursor:pointer}
+.mut{color:var(--mut);font-size:.9rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.head input{width:auto;padding:8px 10px}
+.tot{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}
+.o{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--pre);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.o.s1{border-left-color:var(--saiu)}.o.s2{border-left-color:var(--ent)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st{font:inherit;font-weight:700;font-size:.85rem;border:1.5px solid currentColor;background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--pre)}
+.s1 .st{color:var(--saiu)}.s2 .st{color:var(--ent)}
+.cl{font-weight:700;margin-top:6px}
+.pd{white-space:pre-wrap;margin:2px 0 6px}
+.meta{color:var(--mut);font-size:.9rem;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts .del{margin-left:auto}
+.acts .del.ask{color:var(--er);border-color:var(--er);font-weight:700}
+.empty{text-align:center;padding:24px 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Controle de Pedidos</h1>
+
+<form id="f" class="card" novalidate>
+  <label for="cliente">Cliente / endereço</label>
+  <input id="cliente" autocomplete="off" placeholder="Nome ou endereço da entrega">
+
+  <label for="pedido">Pedido</label>
+  <textarea id="pedido" placeholder="Ex.: 2 marmitex G, 1 refri 2L"></textarea>
+
+  <label for="valor">Valor (R$)</label>
+  <input id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00">
+
+  <label>Pagamento</label>
+  <div id="pags" class="chips"></div>
+
+  <label>Entregador</label>
+  <div id="ents" class="chips"></div>
+  <div class="add">
+    <input id="novoEnt" autocomplete="off" placeholder="Novo entregador">
+    <button type="button" class="sm" id="addEnt">Adicionar</button>
+  </div>
+  <button type="button" class="link" id="editList">Remover entregadores</button>
+
+  <p id="msg" role="alert"></p>
+  <button class="btn" id="salvar" type="submit">Salvar pedido</button>
+  <button class="btn sec" id="cancelar" type="button" hidden>Cancelar edição</button>
+</form>
+
+<section class="card">
+  <div class="head">
+    <h2 id="titDia">Hoje</h2>
+    <input type="date" id="dia" aria-label="Ver outro dia">
+  </div>
+  <div class="tot" id="total">R$ 0,00</div>
+  <div class="mut" id="qtd"></div>
+  <details>
+    <summary>Fechamento do dia</summary>
+    <h2 style="margin:12px 0 4px;font-size:.95rem">Por pagamento</h2>
+    <div id="porPag"></div>
+    <h2 style="margin:12px 0 4px;font-size:.95rem">Por entregador</h2>
+    <div id="porEnt"></div>
+  </details>
+</section>
+
+<div id="lista"></div>
+<p class="mut" id="aviso" hidden>Não consegui salvar neste aparelho. Os pedidos podem sumir ao fechar a página.</p>
+</main>
+
+<script>
+(function(){
+var KEY='pedidos_v1', KEYE='entregadores_v1';
+var PAGS=['Pix','Dinheiro','Débito','Crédito'];
+var STATUS=['Preparando','Saiu','Entregue'];
+var semSalvar=false;
+
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){semSalvar=true;document.getElementById('aviso').hidden=false}}
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function brl(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseValor(v){v=String(v).trim();if(v.indexOf(',')>-1)v=v.replace(/\./g,'').replace(',','.');var n=parseFloat(v);return isNaN(n)?0:n}
+
+var orders=load(KEY,[]), ents=load(KEYE,[]);
+var pag='', ent='', editId=null, confirmId=null, editList=false, dia=hoje();
+
+function chips(){
+  $('#pags').innerHTML=PAGS.map(function(p){return '<button type="button" class="chip'+(pag===p?' on':'')+'" data-pag="'+p+'">'+p+'</button>'}).join('');
+  $('#ents').innerHTML=ents.length?ents.map(function(e){return '<button type="button" class="chip'+(ent===e?' on':'')+'" data-ent="'+esc(e)+'">'+esc(e)+(editList?' ×':'')+'</button>'}).join(''):'<span class="mut">Nenhum entregador cadastrado</span>';
+  $('#editList').textContent=editList?'Pronto':'Remover entregadores';
+  $('#editList').hidden=!ents.length;
+}
+
+function grupo(lista,campo){
+  var m={};lista.forEach(function(o){var k=o[campo]||'Não informado';m[k]=m[k]||{n:0,v:0};m[k].n++;m[k].v+=o.valor});
+  var ks=Object.keys(m);if(!ks.length)return '<div class="mut">Sem pedidos.</div>';
+  return ks.map(function(k){return '<div class="row"><span>'+esc(k)+' ('+m[k].n+')</span><b>'+brl(m[k].v)+'</b></div>'}).join('');
+}
+
+function render(){
+  chips();
+  var lista=orders.filter(function(o){return o.date===dia}).sort(function(a,b){return b.id-a.id});
+  var tot=lista.reduce(function(s,o){return s+o.valor},0);
+  $('#titDia').textContent=dia===hoje()?'Hoje':dia.split('-').reverse().join('/');
+  $('#total').textContent=brl(tot);
+  var ent_=lista.filter(function(o){return o.status==='Entregue'}).length;
+  $('#qtd').textContent=lista.length+(lista.length===1?' pedido':' pedidos')+' · '+ent_+' entregues';
+  $('#porPag').innerHTML=grupo(lista,'pagamento');
+  $('#porEnt').innerHTML=grupo(lista,'entregador');
+  $('#lista').innerHTML=lista.length?lista.map(function(o){
+    var s=STATUS.indexOf(o.status);
+    return '<article class="o s'+s+'" data-id="'+o.id+'">'+
+      '<div class="top"><b>Pedido '+o.n+'</b><span class="mut">'+o.time+'</span><button class="st" data-act="st">'+o.status+'</button></div>'+
+      '<div class="cl">'+esc(o.cliente)+'</div>'+
+      '<div class="pd">'+esc(o.pedido)+'</div>'+
+      '<div class="meta">'+brl(o.valor)+(o.pagamento?' · '+esc(o.pagamento):'')+(o.entregador?' · '+esc(o.entregador):'')+'</div>'+
+      '<div class="acts"><button class="sm" data-act="wa">WhatsApp</button><button class="sm" data-act="ed">Editar</button>'+
+      '<button class="sm del'+(confirmId===o.id?' ask':'')+'" data-act="del">'+(confirmId===o.id?'Confirmar?':'Apagar')+'</button></div></article>';
+  }).join(''):'<div class="card empty"><b>Nenhum pedido neste dia.</b><div class="mut">Preencha o formulário acima e toque em Salvar pedido.</div></div>';
+}
+
+function limpaForm(){
+  $('#cliente').value='';$('#pedido').value='';$('#valor').value='';pag='';ent='';editId=null;
+  $('#salvar').textContent='Salvar pedido';$('#cancelar').hidden=true;$('#msg').textContent='';
+  ['#cliente','#pedido','#valor'].forEach(function(s){$(s).classList.remove('err')});
+}
+
+$('#f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var cliente=$('#cliente').value.trim(), pedido=$('#pedido').value.trim(), valor=parseValor($('#valor').value);
+  var falta=[];
+  $('#cliente').classList.toggle('err',!cliente);if(!cliente)falta.push('cliente ou endereço');
+  $('#pedido').classList.toggle('err',!pedido);if(!pedido)falta.push('pedido');
+  $('#valor').classList.toggle('err',!(valor>0));if(!(valor>0))falta.push('valor');
+  if(falta.length){$('#msg').textContent='Falta preencher: '+falta.join(', ')+'.';return}
+  if(editId){
+    orders.forEach(function(o){if(o.id===editId){o.cliente=cliente;o.pedido=pedido;o.valor=valor;o.pagamento=pag;o.entregador=ent}});
+  }else{
+    var d=hoje(), n=orders.filter(function(o){return o.date===d}).reduce(function(m,o){return Math.max(m,o.n)},0)+1;
+    var now=new Date();
+    orders.push({id:Date.now(),n:n,date:d,time:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),cliente:cliente,pedido:pedido,valor:valor,pagamento:pag,entregador:ent,status:'Preparando'});
+    dia=hoje();$('#dia').value=dia;
+  }
+  save(KEY,orders);limpaForm();render();$('#cliente').focus();
+});
+
+$('#cancelar').addEventListener('click',function(){limpaForm();render()});
+
+$('#pags').addEventListener('click',function(e){var b=e.target.closest('[data-pag]');if(!b)return;pag=pag===b.dataset.pag?'':b.dataset.pag;chips()});
+$('#ents').addEventListener('click',function(e){
+  var b=e.target.closest('[data-ent]');if(!b)return;var v=b.dataset.ent;
+  if(editList){ents=ents.filter(function(x){return x!==v});if(ent===v)ent='';save(KEYE,ents)}
+  else ent=ent===v?'':v;
+  chips();
+});
+$('#editList').addEventListener('click',function(){editList=!editList;chips()});
+function addEnt(){var v=$('#novoEnt').value.trim();if(!v)return;if(ents.indexOf(v)<0){ents.push(v);save(KEYE,ents)}ent=v;$('#novoEnt').value='';chips()}
+$('#addEnt').addEventListener('click',addEnt);
+$('#novoEnt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addEnt()}});
+
+$('#dia').value=dia;
+$('#dia').addEventListener('change',function(){dia=this.value||hoje();render()});
+
+$('#lista').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var id=Number(b.closest('.o').dataset.id), o=orders.filter(function(x){return x.id===id})[0];if(!o)return;
+  var a=b.dataset.act;
+  if(a==='st'){o.status=STATUS[(STATUS.indexOf(o.status)+1)%STATUS.length];save(KEY,orders);render()}
+  else if(a==='wa'){
+    var t='*Pedido '+o.n+'*\nCliente: '+o.cliente+'\nPedido: '+o.pedido+'\nValor: '+brl(o.valor)+(o.pagamento?'\nPagamento: '+o.pagamento:'')+(o.entregador?'\nEntregador: '+o.entregador:'');
+    window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+  }
+  else if(a==='ed'){
+    editId=o.id;$('#cliente').value=o.cliente;$('#pedido').value=o.pedido;$('#valor').value=String(o.valor).replace('.',',');
+    pag=o.pagamento;ent=o.entregador;$('#salvar').textContent='Atualizar pedido';$('#cancelar').hidden=false;
+    chips();window.scrollTo({top:0,behavior:'smooth'});$('#cliente').focus();
+  }
+  else if(a==='del'){
+    if(confirmId===id){orders=orders.filter(function(x){return x.id!==id});confirmId=null;if(editId===id)limpaForm();save(KEY,orders);render()}
+    else{confirmId=id;render();setTimeout(function(){if(confirmId===id){confirmId=null;render()}},3000)}
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
